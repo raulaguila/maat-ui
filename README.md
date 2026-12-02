@@ -127,3 +127,13 @@ Valem para endpoints, tabelas e jobs novos. Os contratos v1 existentes continuam
 | Esquemas | Tabelas novas ficam em `auth` (identidade e sessão), `app` (domínio) ou `sys` (jobs, outbox, auditoria). |
 | Tempo | Colunas `timestamptz` em UTC; a API envia RFC 3339 e o frontend exibe no fuso do usuário. |
 | Idempotência | POST caro ou assíncrono aceita `Idempotency-Key`; a mesma chave com o mesmo corpo devolve a primeira resposta. |
+
+### Convenções de frontend
+
+| Área | Padrão |
+| --- | --- |
+| Dados | `@tanstack/react-query`; falhas de carga usam o estado de erro e o skeleton da família, e ações mostram o resultado com `sonner`. |
+| Tipos da API | `pnpm gen:api` gera `src/lib/api/schema.d.ts` com `openapi-typescript` a partir do OpenAPI do backend. Tipos novos vêm do schema; os escritos à mão migram quando forem alterados. Nos monorepos, a CI falha quando o arquivo gerado diverge. |
+| Idiomas | Catálogo em `src/lib/i18n/messages.ts` (`pt-BR` é a fonte, `en-US` tem as mesmas chaves). `make check-i18n` roda o teste vitest de paridade de chaves. |
+| Rotas | Recursos de um usuário ficam em `[username]/[slug]`. Abas de página usam `PageTabs`. |
+| Código | Alias `@/` para `src/`; ESLint com `core-web-vitals` e `typescript` do `eslint-config-next`; `app/error.tsx` em cada aplicação. |
