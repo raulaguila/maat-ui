@@ -104,7 +104,7 @@ O Thoth é a implementação de referência das imagens (modelo bin/code); Sesha
 
 ```
 Makefile              alvos da família; inclui deploy/*.mk
-.env.example          todas as variáveis, comentadas; segredos como <hex>, <base64> ou <ed25519>
+config/env.sh         make init: gera o .env da raiz com todas as variáveis comentadas e segredos novos; completa um .env existente sem alterar valores
 .env                  gerado por make init, fora do git, modo 0600
 deploy/help.mk        make help a partir dos comentários "## descrição"
 deploy/compose.mk     variável COMPOSE e perfis
@@ -116,15 +116,13 @@ deploy/docker/<serviço>/bin.Dockerfile   copia o binário compilado no host (ma
 deploy/docker/<serviço>/code.Dockerfile  compila dentro do Docker
 deploy/docker/compose.<extra>.yml   sobreposições opcionais (gpu, seshat-local...)
 deploy/docker/backup/               imagem e script do serviço backup
-scripts/init_env.py   cópia de tools/init_env.py (make init)
-scripts/env-upgrade   renomeações e .env antigos importados pelo init
 backend/  frontend/  worker/   cada componente com Makefile próprio
 backend/deploy/db/migrations/  migrações SQL
 ```
 
 | Área | Padrão |
 | --- | --- |
-| Configuração | Um único `.env` na raiz para a stack inteira. `make init` cria a partir do `.env.example` ou importa um `.env` antigo; em execuções seguintes renomeia chaves antigas e acrescenta as novas, sem alterar valores existentes. Compose e Make leem esse arquivo. Os programas leem variáveis de ambiente; em desenvolvimento local podem carregar o `.env` da raiz, sem sobrescrever o que já está no ambiente. |
+| Configuração | Um único `.env` na raiz para a stack inteira, fora do git, modo 0600. `make init` roda `config/env.sh`, que traz o modelo completo (variáveis, comentários e valores padrão) e gera os segredos com `openssl`; num `.env` existente só acrescenta as variáveis que faltam, sem alterar valores. Compose e Make leem esse arquivo. Os programas leem variáveis de ambiente; em desenvolvimento local podem carregar o `.env` da raiz, sem sobrescrever o que já está no ambiente. |
 | Nomes de variáveis | `SYS_VERSION`, `SYS_ENVIRONMENT` (`development` ou `production`), `TZ`, `LOG_LEVEL`, `LOG_FORMAT`; `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_<PAPEL>_PASSWORD` para logins dedicados; `API_PORT`, `WEB_PORT`, `PUBLIC_URL` (origem do produto vista pelo navegador); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Um programa que recebe uma URL de conexão a monta no `deploy/docker/compose.yml` a partir dessas variáveis. |
 | Compose | Projeto `name:` igual ao produto (`seshat`, `thoth`, `khnum`). Serviços `db`, `api`, `mailer`, `worker`, `web`, `backup` e os extras do produto. `container_name` e imagem `<produto>_<serviço>`; rede `<produto>_network` com nome fixo para integrações locais. Volumes com `name:` fixo; volumes de dados existentes mantêm o nome que já têm. |
 | Imagens | Dois Dockerfiles por serviço em `deploy/docker/<serviço>/`. `bin.Dockerfile` (padrão) copia o binário Go ou o `.next/standalone` gerados por `make build` no host: rápido, reaproveita o cache local. `code.Dockerfile` compila dentro do Docker, para CI ou máquina sem Go/Node: `make compose-build base=code`. Imagens sem binário (backup, worker Python) têm um único `Dockerfile`. Todo `apk add`, em todo estágio, vem precedido de `sed -i 's\|https://dl-cdn.alpinelinux.org\|http://dl-cdn.alpinelinux.org\|g' /etc/apk/repositories` (rede corporativa); o runtime instala `bash tzdata dumb-init` e roda como usuário não root. |
