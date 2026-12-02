@@ -98,33 +98,37 @@ O [`tools/golangci.yml`](tools/golangci.yml) é a base de lint dos backends (gol
 
 Os testes que usam PostgreSQL sobem o próprio banco com testcontainers, igual na máquina e na CI (o runner do GitHub tem Docker). No Seshat e no Khnum, `internal/testpg` sobe um contêiner por binário de teste, migra um banco template com golang-migrate v4.19.1 (a mesma versão do CLI) e entrega a cada teste um banco novo copiado dele. Nenhuma variável de ambiente é necessária.
 
-### Estrutura e operação (v3)
+### Estrutura e operação (v4)
 
-O Khnum é a implementação de referência. O Thoth segue o mesmo modelo em dois repositórios até virar monorepo: o repositório do backend faz o papel da raiz, e o do frontend tem só o serviço `web`, ligado à rede do backend.
+O Thoth é a implementação de referência das imagens (modelo bin/code); Seshat e Khnum seguem o mesmo modelo. O Thoth segue o mesmo modelo em dois repositórios até virar monorepo: o repositório do backend faz o papel da raiz, e o do frontend tem só o serviço `web`, ligado à rede do backend.
 
 ```
 Makefile              alvos da família; inclui deploy/*.mk
 .env.example          todas as variáveis, comentadas; segredos como <hex>, <base64> ou <ed25519>
 .env                  gerado por make init, fora do git, modo 0600
-compose.yaml          stack completa; compose.<extra>.yaml para sobreposições opcionais (gpu, docling...)
 deploy/help.mk        make help a partir dos comentários "## descrição"
 deploy/compose.mk     variável COMPOSE e perfis
 deploy/migrations.mk  migrate-* com golang-migrate v4.19.1
 deploy/component.mk   alvos de operação de um componente delegados à raiz
-deploy/backup/        imagem e script do serviço backup
+deploy/docker/compose.yml           serviços da aplicação; inclui services.compose.yml
+deploy/docker/services.compose.yml  infraestrutura (banco e extras), rede e volumes; make compose-services
+deploy/docker/<serviço>/bin.Dockerfile   copia o binário compilado no host (make build)
+deploy/docker/<serviço>/code.Dockerfile  compila dentro do Docker
+deploy/docker/compose.<extra>.yml   sobreposições opcionais (gpu, seshat-local...)
+deploy/docker/backup/               imagem e script do serviço backup
 scripts/init_env.py   cópia de tools/init_env.py (make init)
 scripts/env-upgrade   renomeações e .env antigos importados pelo init
-backend/  frontend/  worker/   cada componente com Makefile e Dockerfile próprios
+backend/  frontend/  worker/   cada componente com Makefile próprio
 backend/deploy/db/migrations/  migrações SQL
 ```
 
 | Área | Padrão |
 | --- | --- |
 | Configuração | Um único `.env` na raiz para a stack inteira. `make init` cria a partir do `.env.example` ou importa um `.env` antigo; em execuções seguintes renomeia chaves antigas e acrescenta as novas, sem alterar valores existentes. Compose e Make leem esse arquivo. Os programas leem variáveis de ambiente; em desenvolvimento local podem carregar o `.env` da raiz, sem sobrescrever o que já está no ambiente. |
-| Nomes de variáveis | `SYS_VERSION`, `SYS_ENVIRONMENT` (`development` ou `production`), `TZ`, `LOG_LEVEL`, `LOG_FORMAT`; `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_<PAPEL>_PASSWORD` para logins dedicados; `API_PORT`, `WEB_PORT`, `PUBLIC_URL` (origem do produto vista pelo navegador); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Um programa que recebe uma URL de conexão a monta no `compose.yaml` a partir dessas variáveis. |
+| Nomes de variáveis | `SYS_VERSION`, `SYS_ENVIRONMENT` (`development` ou `production`), `TZ`, `LOG_LEVEL`, `LOG_FORMAT`; `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` e `POSTGRES_<PAPEL>_PASSWORD` para logins dedicados; `API_PORT`, `WEB_PORT`, `PUBLIC_URL` (origem do produto vista pelo navegador); `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Um programa que recebe uma URL de conexão a monta no `deploy/docker/compose.yml` a partir dessas variáveis. |
 | Compose | Projeto `name:` igual ao produto (`seshat`, `thoth`, `khnum`). Serviços `db`, `migrate` (uma execução), `api`, `mailer`, `worker`, `web`, `backup` e os extras do produto. `container_name` e imagem `<produto>_<serviço>`; rede `<produto>_network` com nome fixo para integrações locais. Volumes com `name:` fixo; volumes de dados existentes mantêm o nome que já têm. |
-| Imagens | Um Dockerfile multi-stage por imagem, na raiz do componente, compilando do código. Um segundo binário do mesmo componente (por exemplo o mailer) é um `target` do mesmo Dockerfile. |
-| Make | A raiz tem `init`, `check`, `test`, `build`, `lint`, `compose-up`, `compose-build`, `compose-down`, `compose-log`, `compose-exec`, `compose-ps`, `compose-services` (só o banco), `deploy` (backup verificado, migrações, reconstrução), `migrate-*`, `backup-now`, `backup-verify`, `verify-restore`, `db-restore`. Os componentes têm `install`, `dev`, `format`, `lint`, `test`, `check`, `build` e delegam os alvos de operação à raiz com `service=` do componente. Descrições em português, no formato `alvo: ## descrição`. |
+| Imagens | Dois Dockerfiles por serviço em `deploy/docker/<serviço>/`. `bin.Dockerfile` (padrão) copia o binário Go ou o `.next/standalone` gerados por `make build` no host: rápido, reaproveita o cache local. `code.Dockerfile` compila dentro do Docker, para CI ou máquina sem Go/Node: `make compose-build base=code`. Imagens sem binário (backup, worker Python) têm um único `Dockerfile`. Todo `apk add`, em todo estágio, vem precedido de `sed -i 's\|https://dl-cdn.alpinelinux.org\|http://dl-cdn.alpinelinux.org\|g' /etc/apk/repositories` (rede corporativa); o runtime instala `bash tzdata dumb-init` e roda como usuário não root. |
+| Make | A raiz tem `init`, `check`, `test`, `build`, `lint`, `compose-up`, `compose-build`, `compose-down`, `compose-log`, `compose-exec`, `compose-ps`, `compose-services` (só a infraestrutura), `build` (binários Go e `pnpm build`), `base=bin\|code` em `compose-build`, `deploy` (backup verificado, migrações, reconstrução), `migrate-*`, `backup-now`, `backup-verify`, `verify-restore`, `db-restore`. Os componentes têm `install`, `dev`, `format`, `lint`, `test`, `check`, `build` e delegam os alvos de operação à raiz com `service=` do componente. Descrições em português, no formato `alvo: ## descrição`. |
 | Versão | `SYS_VERSION` vem do `.env`; `BUILD_REVISION` é calculado por `scripts/revision.py` e entra nas imagens. |
 
 ### Contrato operacional v2
