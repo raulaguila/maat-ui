@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Label } from "./label.js";
 import { cn } from "./cn.js";
 
@@ -10,17 +10,26 @@ export function FormFieldGrid({ className, columns = 2, ...props }: ComponentPro
   )} {...props} />;
 }
 
-export function FormField({ id, label, description, children, className, labelClassName }: {
+export function FormField({ id, label, description, error, children, className, labelClassName }: {
   id: string;
   label: ReactNode;
   description?: ReactNode;
+  /** Shown in place of the description, in red and announced; marks the control aria-invalid. */
+  error?: ReactNode;
   children: ReactNode;
   className?: string;
   labelClassName?: string;
 }) {
+  const note = error || description;
+  const noteId = `${id}-note`;
+  // The single control gets the state and the note's id; a group of controls sets its own.
+  const control = isValidElement<Record<string, unknown>>(children) ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+    "aria-invalid": error ? true : children.props["aria-invalid"],
+    "aria-describedby": note ? [children.props["aria-describedby"], noteId].filter(Boolean).join(" ") : children.props["aria-describedby"],
+  }) : children;
   return <div data-slot="form-field" className={cn("grid min-w-0 grid-rows-[auto_auto_1fr] content-start gap-0", className)}>
     <Label htmlFor={id} className={cn("self-end pb-2", labelClassName)}>{label}</Label>
-    <div data-slot="form-control" className="min-w-0 self-start *:data-[slot=select-trigger]:w-full *:data-[slot=dropdown-select-trigger]:w-full">{children}</div>
-    <div data-slot="form-description" className={cn("min-w-0 space-y-2 text-xs text-muted-foreground", description && "pt-2")} aria-hidden={description ? undefined : true}>{description}</div>
+    <div data-slot="form-control" className="min-w-0 self-start *:data-[slot=select-trigger]:w-full *:data-[slot=dropdown-select-trigger]:w-full">{control}</div>
+    <div id={noteId} data-slot="form-description" role={error ? "alert" : undefined} className={cn("min-w-0 space-y-2 text-xs", error ? "text-destructive" : "text-muted-foreground", note && "pt-2")} aria-hidden={note ? undefined : true}>{note}</div>
   </div>;
 }

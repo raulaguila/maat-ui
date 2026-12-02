@@ -7,7 +7,7 @@ O pacote **@raulaguila/maat-ui** é a biblioteca de componentes da família Maat
 O pacote público requer React 19, React DOM 19 e Tailwind CSS 4. Escolha a versão em cada frontend:
 
 ```sh
-pnpm add --save-exact @raulaguila/maat-ui@0.5.0
+pnpm add --save-exact @raulaguila/maat-ui@0.6.0
 ```
 
 Inclua o `package.json` e o `pnpm-lock.yaml` no mesmo commit.
@@ -34,7 +34,7 @@ export function Profile() {
 }
 ```
 
-Para localizar controles, envolva a aplicação em `FamilyUIProvider` com `labels={{ close, rows, of, previous, next }}`. O idioma inicial da biblioteca é português. Para importar um único módulo, use, por exemplo, `@raulaguila/maat-ui/button` ou `@raulaguila/maat-ui/layout`.
+Para localizar controles, envolva a aplicação em `FamilyUIProvider` com `labels={{ close, rows, of, previous, next }}`. `familyLabelsPtBR` e `familyLabelsEn` trazem todos os textos da biblioteca, inclusive o glossário de conta ("Login em duas etapas", "Encerrar", "Este dispositivo", "e-mail"…); uma chave omitida cai no português. `locale` define o idioma de datas e números, e `link` recebe o componente de link do produto (o `Link` do Next, por exemplo; `<a>` por padrão). O idioma inicial da biblioteca é português. Para importar um único módulo, use, por exemplo, `@raulaguila/maat-ui/button` ou `@raulaguila/maat-ui/layout`.
 
 ## Componentes
 
@@ -49,6 +49,29 @@ Os módulos opcionais `@raulaguila/maat-ui/chart` (Recharts) e `@raulaguila/maat
 `ApplicationShell`, disponível em `@raulaguila/maat-ui/layout`, organiza a navegação lateral, o cabeçalho e a região principal rolável. Passe `sidebar` (incluindo o drawer), `header`, `skipLabel` traduzido e o conteúdo como filho. A biblioteca define margens, alturas e link de salto para o conteúdo nas três plataformas. O produto continua responsável por rotas, permissões e estado da navegação.
 
 Botões, campos, seleção, checkbox, switch, badges, avatares, abas, cartões, tabelas, paginação, menus, diálogos, painéis, tooltips e skeletons compartilham tamanhos e estados. `Sidebar`, `SidebarBody` e `SidebarFooter` mantêm um centro rolável e o rodapé na base. A aplicação fornece a marca e os itens do menu. `ManagementGroup` e `ManagementRow` agrupam itens com um título acessível. Use o contêiner `family-management` e as áreas `family-open`, `family-roles`, `family-stats` e `family-actions` para reorganizar as linhas pela largura disponível.
+
+### Peças compartilhadas (0.6.0)
+
+Os textos vêm de `FamilyUIProvider`; as props de rótulo, quando existem, têm precedência. Componentes com dados recebem tudo por props e callbacks.
+
+- `StatusBadge` (`/status-badge`): pílula com ponto e tom `success`, `warn`, `danger`, `muted` ou `info`. `<StatusBadge tone="success">Ativo</StatusBadge>`
+- `ListSkeleton` (`/skeleton`): linhas de espera de uma lista. `<ListSkeleton rows={3} />`
+- `FormError` (`/form-error`): caixa vermelha com `role="alert"` no topo do formulário; vazio não desenha nada. `<FormError>{erro}</FormError>`
+- `SaveBar` (`/save-bar`): barra fixa de Salvar/Descartar enquanto `dirty`; `submit`, `footer`, `error` e `canSave` opcionais. `<SaveBar dirty={sujo} saving={salvando} onSave={salvar} onDiscard={descartar} />`
+- `SelectionBar` (`/selection-bar`): contagem e ações em lote enquanto há linhas marcadas. `<SelectionBar count={n} onClear={limpar}><Button variant="destructive">Excluir</Button></SelectionBar>`
+- `SortHead` (`/sort-head`): cabeçalho ordenável com `aria-sort`; coluna nova começa crescente, datas (`*_at`) da mais nova. `<SortHead field="name" label="Nome" sort={sort} order={order} onSort={ordenar} />`
+- `NotFoundScreen` e `ErrorScreen` (`/error-screens`): telas de 404 e de erro com "Tentar de novo" e "Ir para o início". `export default (p) => <ErrorScreen {...p} />`
+- `AccountMenu` (`/account-menu`): nome e e-mail, Perfil, Atalhos (com `onShortcuts`), separador e Sair. `<AccountMenu name={u.name} email={u.email} avatar={url} profileHref="/profile" onLogout={sair} />`
+- `NotificationBell` (`/notification-bell`): link com o número de não lidas no nome acessível; o selo é decorativo. `<NotificationBell count={n} href="/notifications" />`
+- `ThemeToggle` (`/theme-toggle`, requer next-themes, fora da entrada raiz): alterna claro e escuro; `onToggle` substitui o `setTheme` para salvar na conta. `<ThemeToggle />`
+- `Breadcrumb` (`/breadcrumb`): trilha "Caminho da página"; `scope` em negrito, a página atual e os ancestrais distantes somem no celular. `<Breadcrumb items={[{ label: "Workspaces", href: "/workspaces" }, { label: ws, href: base, scope: true }, { label: "Arquivos" }]} />`
+- `useDebounced`, `useDiscardChanges` e `useHashToken` (`/hooks`): valor depois de parar de mudar; proteção de alterações não salvas (fechar aba sempre; com `onOpenChange` devolve `requestClose` e `discardDialog` para diálogos, sem ele confirma cliques em links); token de `#token=` (ou `?token=` antigo) retirado da barra de endereço. `const { token, setToken, read } = useHashToken()`
+- `formatDateTime`, `relativeTime`, `formatBytes` e `formatDuration` (`/format`): funções puras com Intl; `relativeTime` usa semanas e diz "agora" abaixo de um minuto, `formatDateTime(d, locale, { long: true })` mostra segundos e fuso (auditoria). `relativeTime(iso, locale)`
+- `Button` com `loading`: spinner antes do rótulo, desabilitado e `aria-busy`. `<Button loading={salvando}>Salvar</Button>`
+- `FormField` com `error`: substitui a descrição, `role="alert"`, e marca o controle com `aria-invalid` e `aria-describedby`. `<FormField id="email" label="E-mail" error={erro}><Input id="email" /></FormField>`
+- `PasswordStrength` e `passwordScore` (`/password-strength`): medidor de quatro barras (0 a 4). `<PasswordStrength password={senha} />`
+- `SessionsTable` (`/sessions-table`, requer sonner, fora da entrada raiz): dispositivo, IP, último acesso relativo (absoluto no `title`), "Este dispositivo", "Encerrar" por linha (toast em falha) e "Encerrar as outras" com confirmação. `<SessionsTable items={s} onRevoke={encerrar} onRevokeOthers={encerrarOutras} />`
+- `prePaintScript` (`/pre-paint`): script do `<head>` que aplica a sidebar recolhida e a densidade salvas antes da pintura. `<script dangerouslySetInnerHTML={{ __html: prePaintScript({ uiKey: "ui", densityKey: "density" }) }} />`
 
 ## Desenvolver e distribuir
 

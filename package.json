@@ -1,6 +1,6 @@
 {
   "name": "@raulaguila/maat-ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"
@@ -163,6 +163,66 @@
     "./sonner": {
       "types": "./dist/sonner.d.ts",
       "import": "./dist/sonner.js"
+    },
+    "./status-badge": {
+      "types": "./dist/status-badge.d.ts",
+      "import": "./dist/status-badge.js"
+    },
+    "./form-error": {
+      "types": "./dist/form-error.d.ts",
+      "import": "./dist/form-error.js"
+    },
+    "./save-bar": {
+      "types": "./dist/save-bar.d.ts",
+      "import": "./dist/save-bar.js"
+    },
+    "./selection-bar": {
+      "types": "./dist/selection-bar.d.ts",
+      "import": "./dist/selection-bar.js"
+    },
+    "./sort-head": {
+      "types": "./dist/sort-head.d.ts",
+      "import": "./dist/sort-head.js"
+    },
+    "./error-screens": {
+      "types": "./dist/error-screens.d.ts",
+      "import": "./dist/error-screens.js"
+    },
+    "./account-menu": {
+      "types": "./dist/account-menu.d.ts",
+      "import": "./dist/account-menu.js"
+    },
+    "./notification-bell": {
+      "types": "./dist/notification-bell.d.ts",
+      "import": "./dist/notification-bell.js"
+    },
+    "./theme-toggle": {
+      "types": "./dist/theme-toggle.d.ts",
+      "import": "./dist/theme-toggle.js"
+    },
+    "./breadcrumb": {
+      "types": "./dist/breadcrumb.d.ts",
+      "import": "./dist/breadcrumb.js"
+    },
+    "./format": {
+      "types": "./dist/format.d.ts",
+      "import": "./dist/format.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks.d.ts",
+      "import": "./dist/hooks.js"
+    },
+    "./password-strength": {
+      "types": "./dist/password-strength.d.ts",
+      "import": "./dist/password-strength.js"
+    },
+    "./sessions-table": {
+      "types": "./dist/sessions-table.d.ts",
+      "import": "./dist/sessions-table.js"
+    },
+    "./pre-paint": {
+      "types": "./dist/pre-paint.d.ts",
+      "import": "./dist/pre-paint.js"
     }
   },
   "sideEffects": [
