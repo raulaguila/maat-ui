@@ -32,11 +32,15 @@ class InitEnvTests(unittest.TestCase):
     def test_upgrade_keeps_values_renames_and_appends(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = product(tmp, "POSTGRES_DB=app\nPOSTGRES_PASSWORD=<hex>\nTOKEN=<hex>\n",
-                           "rename POSTGRES_BASE POSTGRES_DB\nimport backend/config/.env\n")
+                           "rename POSTGRES_BASE POSTGRES_DB\nimport backend/config/.env\nimport frontend/config/.env\n")
             (root / "backend" / "config").mkdir(parents=True)
             (root / "backend" / "config" / ".env").write_text("POSTGRES_BASE='old' # nome\nPOSTGRES_PASSWORD=keep\n")
+            (root / "frontend" / "config").mkdir(parents=True)
+            (root / "frontend" / "config" / ".env").write_text("POSTGRES_PASSWORD=other\nSESSION=web\n")
             upgrade(root)
             env = (root / ".env").read_text()
+            self.assertIn("SESSION=web\n", env)
+            self.assertNotIn("other", env)
             self.assertIn("POSTGRES_DB='old' # nome\n", env)
             self.assertIn("POSTGRES_PASSWORD=keep\n", env)
             self.assertRegex(env, r"TOKEN=[0-9a-f]{64}\n")

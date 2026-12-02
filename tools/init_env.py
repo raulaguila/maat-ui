@@ -2,8 +2,8 @@
 
 Copy this file from maat-ui/tools to scripts/init_env.py in each product; `make init` runs it.
 
-- .env missing: start from the first legacy file in scripts/env-upgrade that exists
-  (keeps its values), otherwise from .env.example.
+- .env missing: merge the legacy files named in scripts/env-upgrade that exist
+  (keeping their values; the first file wins a repeated key), otherwise start from .env.example.
 - Keys renamed in scripts/env-upgrade are renamed in place, keeping their values.
 - Keys in .env.example missing from .env are appended. A placeholder value is
   replaced by a fresh secret: <hex> (32 random bytes, hex), <base64> (48 bytes),
@@ -69,9 +69,14 @@ def upgrade(root):
     if env.exists():
         lines, origin = env.read_text().splitlines(), None
     else:
-        legacy = next((p for p in imports if p.is_file()), None)
-        lines = legacy.read_text().splitlines() if legacy else [fill(line) for line in template]
-        origin = legacy or example
+        legacy = [p for p in imports if p.is_file()]
+        lines = []
+        for path in legacy:  # merged in order; the first file wins a repeated key
+            seen = keys(lines)
+            lines += [line for line in path.read_text().splitlines() if not ((m := KEY.match(line)) and m.group(1) in seen)]
+        if not legacy:
+            lines = [fill(line) for line in template]
+        origin = ", ".join(str(p.relative_to(root)) for p in legacy) or ".env.example"
 
     present = keys(lines)
     renamed = []
@@ -96,7 +101,7 @@ def upgrade(root):
     os.chmod(tmp.name, 0o600)
     os.replace(tmp.name, env)
     if origin is not None:
-        print(f".env criado a partir de {origin.relative_to(root)}.")
+        print(f".env criado a partir de {origin}.")
     for change in renamed:
         print(f".env: {change}")
     if missing:
