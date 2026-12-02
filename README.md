@@ -113,3 +113,17 @@ python3 tools/check_http_contract.py khnum http://127.0.0.1:8090
 ```
 
 Para o cenário de banco indisponível, use uma instalação de teste isolada. Com a falha já simulada, acrescente `--expect-ready 503`. O smoke verifica o processo, a prontidão, o erro de uma consulta de perfil sem autenticação e a versão publicada do OpenAPI. A simulação de falha e os testes autenticados ficam com a suíte do produto.
+
+### Convenções de backend para código novo
+
+Valem para endpoints, tabelas e jobs novos. Os contratos v1 existentes continuam como estão.
+
+| Área | Padrão |
+| --- | --- |
+| Listas | Lista por cursor responde `{items, next_cursor}`; `next_cursor` é `null` na última página. Lista paginada responde `{items, pagination: {page, limit, total_items, total_pages}}`. |
+| Correlação | Toda resposta traz `X-Request-ID`. Um id recebido só é reaproveitado quando vem de proxy confiável; o id vai para os logs da requisição. |
+| Logs | `log/slog` em JSON, com `request_id` quando houver requisição. Nunca registra query string, token ou senha. |
+| Acesso a dados | `pgx/v5` com SQL escrito à mão; cada consulta lê só as colunas e linhas que o chamador usa. Migrações com golang-migrate v4.19.1 em `deploy/db/migrations`. |
+| Esquemas | Tabelas novas ficam em `auth` (identidade e sessão), `app` (domínio) ou `sys` (jobs, outbox, auditoria). |
+| Tempo | Colunas `timestamptz` em UTC; a API envia RFC 3339 e o frontend exibe no fuso do usuário. |
+| Idempotência | POST caro ou assíncrono aceita `Idempotency-Key`; a mesma chave com o mesmo corpo devolve a primeira resposta. |
