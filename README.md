@@ -71,9 +71,30 @@ Para verificar um componente localmente, execute, por exemplo, `python3 tools/ch
 | Saúde | `GET /livez` indica que o processo atende. `GET /readyz` retorna 200 quando a aplicação pode atender e 503 quando perde a dependência obrigatória. Os healthchecks de prontidão usam essa segunda rota. Probes legados preservam seu significado. |
 | CI do backend | O pipeline verifica compilação, testes de integração com o banco, lint e análise de vulnerabilidades Go com versões de ferramentas fixadas. |
 | Regressão visual | A CI de cada frontend compara imagens de referência do perfil, sidebar e lista principal, no desktop e no celular. Também verifica largura e centralização do card de login. |
-| Erros HTTP | O status vem no HTTP. O corpo público tem `code` textual estável, `message` legível e, quando disponíveis, `field` e `details`. Clientes do Thoth podem solicitar esse formato com `X-Maat-Error-Format: 1`; a resposta padrão da v1 preserva o tipo numérico de `code`. |
+| Erros HTTP | O status vem no HTTP. O corpo público tem `code` textual estável, `message` legível e, quando disponíveis, `field` e `details`. Clientes do Thoth podem solicitar esse formato com `X-Maat-Error-Format: 1`; a resposta padrão da v1 preserva o tipo numérico de `code`. Os códigos seguem a lista abaixo. |
 | Autenticação | As APIs publicam operações de conta em `/v1/auth/*`, incluindo login e refresh. Endereços públicos e contratos anteriores continuam funcionando. A sessão de cada plataforma permanece independente. |
 | OpenAPI | `GET /openapi.yaml` fornece OpenAPI 3 sem credenciais; os formatos e endereços de documentação já utilizados continuam disponíveis. A CI do produto valida a geração do documento. |
+
+### Códigos de erro
+
+O `code` usa `UPPER_SNAKE`. Para cada status, o código base é:
+
+| Status | `code` |
+| --- | --- |
+| 400 | `INVALID_INPUT` |
+| 401 | `UNAUTHORIZED` |
+| 403 | `FORBIDDEN` |
+| 404 | `NOT_FOUND` |
+| 409 | `CONFLICT` |
+| 413 | `PAYLOAD_TOO_LARGE` |
+| 422 | `UNPROCESSABLE_ENTITY` |
+| 429 | `RATE_LIMITED` (com `Retry-After`) |
+| 500 | `INTERNAL_ERROR` |
+| 502 | `DEPENDENCY_UNAVAILABLE` |
+| 503 | `UNAVAILABLE` |
+| 504 | `TIMEOUT` |
+
+Um produto pode usar um código mais específico com o mesmo status, também em `UPPER_SNAKE` (por exemplo `MFA_REQUIRED`, `SLUG_TAKEN`). Os clientes tratam um código desconhecido pelo status.
 
 O verificador Make confirma os alvos disponíveis. Para exercitar a API já iniciada, use o smoke HTTP somente leitura a partir do checkout Maat. Informe o endereço da API da instalação e o produto (`thoth`, `seshat` ou `khnum`).
 
