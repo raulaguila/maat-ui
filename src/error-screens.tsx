@@ -12,7 +12,7 @@ export function NotFoundScreen({ homeHref = "/", title, description }: { homeHre
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <EmptyState icon={Compass} title={title ?? labels.pageNotFound} description={description ?? labels.pageNotFoundDescription}
-        className="w-full max-w-md"
+        heading className="w-full max-w-md"
         action={<Button nativeButton={false} render={<Link href={homeHref} />}>{labels.goHome}</Button>} />
     </div>
   );
@@ -31,7 +31,7 @@ export function ErrorScreen({ reset, homeHref = "/", title, description }: {
   return (
     <div className="flex flex-1 items-center justify-center p-6">
       <EmptyState icon={AlertTriangle} title={title ?? labels.errorTitle} description={description ?? labels.errorDescription}
-        className="w-full max-w-md"
+        heading className="w-full max-w-md"
         action={
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="outline" onClick={reset}>{labels.retry}</Button>

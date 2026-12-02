@@ -12,6 +12,7 @@ import { SortHead } from "@raulaguila/maat-ui/sort-head";
 import { Breadcrumb } from "@raulaguila/maat-ui/breadcrumb";
 import { NotificationBell } from "@raulaguila/maat-ui/notification-bell";
 import { prePaintScript } from "@raulaguila/maat-ui/pre-paint";
+import { NotFoundScreen, ErrorScreen } from "@raulaguila/maat-ui/error-screens";
 
 const now = Date.parse("2026-12-02T12:00:00Z");
 const ago = s => new Date(now - s * 1000).toISOString();
@@ -85,4 +86,11 @@ test("the host's labels and link reach the shared pieces", () => {
   assert.match(trail, /aria-label="Page path"/);
   assert.match(trail, /aria-current="page"[^>]*>Page</);
   assert.match(prePaintScript({ uiKey: "ui", densityKey: "density" }), /localStorage.getItem\("ui"\)/);
+});
+
+test("error screens give the page its h1", () => {
+  for (const screen of [h(NotFoundScreen), h(ErrorScreen, { reset: () => {} })]) {
+    const html = renderToStaticMarkup(h(FamilyUIProvider, { labels: familyLabelsEn }, screen));
+    assert.equal(html.match(/<h1/g)?.length, 1);
+  }
 });

@@ -7,7 +7,7 @@ O pacote **@raulaguila/maat-ui** é a biblioteca de componentes da família Maat
 O pacote público requer React 19, React DOM 19 e Tailwind CSS 4. Escolha a versão em cada frontend:
 
 ```sh
-pnpm add --save-exact @raulaguila/maat-ui@0.6.0
+pnpm add --save-exact @raulaguila/maat-ui@0.6.1
 ```
 
 Inclua o `package.json` e o `pnpm-lock.yaml` no mesmo commit.

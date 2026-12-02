@@ -9,6 +9,7 @@ export function EmptyState({
   description,
   action,
   compact = false,
+  heading = false,
   className,
 }: {
   icon?: LucideIcon;
@@ -16,6 +17,8 @@ export function EmptyState({
   description?: string;
   action?: React.ReactNode;
   compact?: boolean;
+  /** The title is the page's h1 (a full-page screen such as not-found). */
+  heading?: boolean;
   className?: string;
 }) {
   if (compact) {
@@ -34,7 +37,7 @@ export function EmptyState({
           <Icon className="size-5" />
         </div>
       )}
-      <p className="font-medium">{title}</p>
+      {heading ? <h1 className="font-medium">{title}</h1> : <p className="font-medium">{title}</p>}
       {description && (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
       )}
