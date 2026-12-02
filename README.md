@@ -69,6 +69,10 @@ Para verificar um componente localmente, execute, por exemplo, `python3 tools/ch
 
 O [`tools/golangci.yml`](tools/golangci.yml) é a base de lint dos backends (golangci-lint v2.15.0). Cada backend mantém uma cópia como `.golangci.yml` e acrescenta regras próprias só nos pontos marcados com `product`. Um limite acima da base leva um comentário `shortcut:` com o plano para baixá-lo.
 
+### Testes de integração
+
+Os testes que usam PostgreSQL sobem o próprio banco com testcontainers, igual na máquina e na CI (o runner do GitHub tem Docker). No Seshat e no Khnum, `internal/testpg` sobe um contêiner por binário de teste, migra um banco template com golang-migrate v4.19.1 (a mesma versão do CLI) e entrega a cada teste um banco novo copiado dele. Nenhuma variável de ambiente é necessária.
+
 ### Contrato operacional v2
 
 | Área | Critério verificável |
