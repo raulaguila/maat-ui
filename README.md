@@ -59,6 +59,8 @@ Botões, campos, seleção, checkbox, switch, badges, avatares, abas, cartões, 
 
 As referências de validação são Perfil, Workspaces/Datasets e a sidebar, com mouse e teclado no desktop e alvos de 44 px no toque.
 
+As integrações entre os produtos estão em [INTEGRATIONS.md](INTEGRATIONS.md).
+
 ## Contrato de comandos Make
 
 O [contrato da família](tools/check_make_contract.py) define os alvos comuns e os perfis `backend`, `frontend` e `worker` (treino de IA). Cada plataforma mantém uma cópia deste arquivo em `.github/scripts/`. Ao mudar a lista, copie o arquivo para os repositórios do backend e do frontend do Thoth, do Seshat e do Khnum no mesmo conjunto de alterações. A CI de cada repositório verifica seu próprio checkout com Python 3 e GNU Make, sem acessar os outros repositórios.
