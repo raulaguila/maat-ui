@@ -65,6 +65,10 @@ O [contrato da família](tools/check_make_contract.py) define os alvos comuns e 
 
 Para verificar um componente localmente, execute, por exemplo, `python3 tools/check_make_contract.py frontend ../dataset/frontend` a partir deste repositório. O verificador lê as regras resolvidas pelo Make e aceita aliases que levem a uma receita. A execução das suítes e dos builds continua nos jobs de cada componente.
 
+### Lint Go
+
+O [`tools/golangci.yml`](tools/golangci.yml) é a base de lint dos backends (golangci-lint v2.15.0). Cada backend mantém uma cópia como `.golangci.yml` e acrescenta regras próprias só nos pontos marcados com `product`. Um limite acima da base leva um comentário `shortcut:` com o plano para baixá-lo.
+
 ### Contrato operacional v2
 
 | Área | Critério verificável |

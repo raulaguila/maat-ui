@@ -1,0 +1,30 @@
+# Maat family Go lint baseline. Each backend keeps a copy as .golangci.yml and
+# adds its own rules only below the "product" comments; golangci-lint v2.15.0.
+version: "2"
+run:
+  timeout: 5m
+linters:
+  enable: [bodyclose, errorlint, gocognit, gosec, nilerr, revive, sqlclosecheck, unconvert]
+  settings:
+    gocognit:
+      min-complexity: 15
+    errcheck:
+      # Unchecked `defer x.Close()` on readers and response bodies is idiomatic.
+      exclude-functions:
+        - (io.Closer).Close
+        - (io.ReadCloser).Close
+        - (mime/multipart.File).Close
+        - (github.com/jackc/pgx/v5.Tx).Rollback # a no-op after Commit
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+    gosec:
+      excludes:
+        - G104 # errcheck already reports unchecked errors, with the Close exclusions above
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, bodyclose, errcheck, gocognit]
+formatters:
+  enable: [gofmt]
