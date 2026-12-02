@@ -29,3 +29,5 @@ export * from "./password-input.js";
 export * from "./confirm-dialog.js";
 export * from "./empty-state.js";
 export * from "./query-error-state.js";
+export * from "./auth-card.js";
+export * from "./device.js";

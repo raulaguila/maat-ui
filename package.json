@@ -1,8 +1,14 @@
 {
   "name": "@raulaguila/maat-ui",
-  "version": "0.4.0",
-  "publishConfig": { "registry": "https://registry.npmjs.org", "access": "public" },
-  "repository": { "type": "git", "url": "git+https://github.com/raulaguila/maat-ui.git" },
+  "version": "0.5.0",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raulaguila/maat-ui.git"
+  },
   "description": "Maat UI — componentes React e estilos de Seshat, Thoth e Khnum",
   "type": "module",
   "files": [
@@ -32,6 +38,14 @@
     "./query-error-state": {
       "types": "./dist/query-error-state.d.ts",
       "import": "./dist/query-error-state.js"
+    },
+    "./auth-card": {
+      "types": "./dist/auth-card.d.ts",
+      "import": "./dist/auth-card.js"
+    },
+    "./device": {
+      "types": "./dist/device.d.ts",
+      "import": "./dist/device.js"
     },
     "./avatar": {
       "types": "./dist/avatar.d.ts",
