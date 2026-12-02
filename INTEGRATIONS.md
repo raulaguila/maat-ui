@@ -10,7 +10,7 @@ Seshat ──chave de leitura──▶ Khnum ──provedor OpenAI──▶ Thot
 
 | Origem → destino | Como conecta | Onde está o detalhe |
 | --- | --- | --- |
-| Seshat → Khnum | O usuário cria uma chave de leitura no Seshat e a salva em **Minhas conexões** do Khnum, que a guarda cifrada. O Khnum lista datasets e releases, lê a prévia e congela o JSONL da release antes de reservar a GPU. Revogar a chave não altera execuções anteriores. | Khnum `CONTRACT.md` e `ARCHITECTURE.md`; Seshat `README.md` (chaves de API) |
+| Seshat → Khnum | O usuário cria uma chave de leitura no Seshat e a salva em **Minhas conexões** do Khnum, que a guarda cifrada. O Khnum lista datasets e releases, lê a prévia e congela o JSONL da release antes de reservar a GPU. Revogar a chave não altera execuções anteriores. | Khnum `CONTRACT.md` e `ARCHITECTURE.md`; Seshat `ARCHITECTURE.md` (API keys and webhooks) |
 | Khnum → Thoth | O adaptador aprovado é servido por um endpoint compatível com OpenAI (`GET /models`, `POST /chat/completions`). No Thoth, um provedor compatível com OpenAI aponta para essa URL com o token de consumo e é vinculado ao workspace. **Usar no Thoth** no Khnum abre o Thoth em `THOTH_PUBLIC_URL`. | Khnum `README.md` (Inferência) |
 | Thoth → Khnum | A avaliação exportada de uma conversa do Thoth é aberta em **Avaliação no Thoth** no Khnum. | Khnum `README.md` |
 | Atalhos no navegador | `SESHAT_PUBLIC_URL` e `THOTH_PUBLIC_URL` no Khnum apontam para as origens acessíveis pelo navegador. | Khnum `README.md` |
