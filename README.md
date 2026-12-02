@@ -96,7 +96,7 @@ O `code` usa `UPPER_SNAKE`. Para cada status, o código base é:
 
 Um produto pode usar um código mais específico com o mesmo status, também em `UPPER_SNAKE` (por exemplo `MFA_REQUIRED`, `SLUG_TAKEN`). Os clientes tratam um código desconhecido pelo status.
 
-O verificador Make confirma os alvos disponíveis. Para exercitar a API já iniciada, use o smoke HTTP somente leitura a partir do checkout Maat. Informe o endereço da API da instalação e o produto (`thoth`, `seshat` ou `khnum`).
+O verificador Make confirma os alvos disponíveis. Cada plataforma mantém uma cópia do [smoke HTTP somente leitura](tools/check_http_contract.py) em `.github/scripts/` e a CI o executa contra a API iniciada, com o banco disponível e depois parado (`--expect-ready 503`). Ao mudar o script, copie-o para os três produtos no mesmo conjunto de alterações. Localmente, informe o endereço da API e o produto (`thoth`, `seshat` ou `khnum`).
 
 ```sh
 python3 tools/check_http_contract.py khnum http://127.0.0.1:8090
