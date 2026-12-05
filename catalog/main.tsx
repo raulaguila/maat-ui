@@ -4,7 +4,7 @@ import {
   SearchableChoice, PageTabs, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
   Sidebar, SidebarBody, SidebarFooter, SidebarGroup, SidebarDrawer, TooltipProvider,
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
-  FormField, FormSection, FormSections, Input, Label, ManagementGroup, ManagementRow,
+  FormField, FormSection, FormSections, Input, Textarea, Label, ManagementGroup, ManagementRow,
   ConfirmDialog, EmptyState, PasswordInput, QueryErrorState,
   PageBody, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch,
 } from "@raulaguila/maat-ui";
@@ -58,6 +58,11 @@ function Catalog() {
             <option value="pt">Português</option>
             <option value="en">English</option>
           </select>
+        </FormField>
+      </FormSection>
+      <FormSection title="Texto de várias linhas">
+        <FormField floating="textarea" id="sample-notes" label="Observações">
+          <Textarea rows={3} placeholder="Escreva uma observação" />
         </FormField>
       </FormSection>
       <FormSection title="Senha">

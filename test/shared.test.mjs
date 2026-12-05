@@ -111,3 +111,14 @@ test("floating native select keeps its id, label and validation notes", () => {
   assert.match(html, /<select[^>]*aria-describedby="hint language-note"[^>]*aria-invalid="true"/);
   assert.doesNotMatch(html, /placeholder=/);
 });
+
+test("floating textarea retains its label, placeholder, value and error description", () => {
+  const html = renderToStaticMarkup(h(FormField, { floating: "textarea", id: "notes", label: "Notes", error: "Required" },
+    h("textarea", { placeholder: "Write here", defaultValue: "First\nSecond", "aria-describedby": "help" })));
+  assert.match(html, /data-ui-floating-control="textarea"/);
+  assert.match(html, /<label[^>]*for="notes"/);
+  assert.match(html, /placeholder="Write here"/);
+  assert.match(html, /aria-describedby="help notes-note"/);
+  assert.match(html, /aria-invalid="true"/);
+  assert.match(html, />First\nSecond<\/textarea>/);
+});

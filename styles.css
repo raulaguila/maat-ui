@@ -114,6 +114,7 @@
   --space-list: 0.75rem;
   --space-card: 1.25rem;
   --space-row: 0.5rem;
+  --textarea-max-height: min(16rem, 35dvh);
   --control-h: 2rem;
   --control-h-sm: 1.75rem;
   --control-h-lg: 2.25rem;
@@ -483,6 +484,28 @@ html[data-density="compact"] {
   & > label { top: 50%; font-size: 1rem; cursor: text }
   & > [data-ui-floating-edge] { border-top-color: var(--field-line) }
   & input::placeholder { color: transparent }
+}
+[data-ui-floating-control="textarea"] {
+  & [data-ui-floating-input] textarea {
+    display: block;
+    width: 100%;
+    max-height: var(--textarea-max-height);
+    overflow-y: auto;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  &:not(:focus-within):has(textarea:placeholder-shown) {
+    & > label {
+      top: .5625rem;
+      transform: none;
+      line-height: 1.25rem;
+      font-size: .875rem;
+      cursor: text;
+    }
+    & > [data-ui-floating-edge] { border-top-color: var(--field-line) }
+    & textarea::placeholder { color: transparent }
+  }
+  &:has(textarea:disabled) > label { opacity: .65 }
 }
 [data-ui-floating-control="select"] {
   & [data-ui-floating-input] :is(select, button[aria-haspopup]) {

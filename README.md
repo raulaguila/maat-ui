@@ -197,3 +197,5 @@ Valem para endpoints, tabelas e jobs novos. Os contratos v1 existentes continuam
 
 
 Nos formulários, use `<FormField floating="select" label="Idioma">` diretamente ao redor do `SelectTrigger`, do `DropdownSelectTrigger`, do `SearchableChoice` ou do `select` nativo de escolha única. O campo associa o rótulo ao controle e mantém a ajuda e o erro acessíveis. No seletor nativo, `<option value="">Selecione</option>` representa o estado vazio. Para exibir uma escolha explícita como “Nenhum” mesmo quando seu valor é a string vazia, marque essa opção com `data-value-label`.
+
+Para textos de várias linhas com rótulo curto, use `<FormField floating="textarea" label="Observações"><Textarea rows={3} /></FormField>`. O rótulo vazio começa na primeira linha. Mantenha perguntas longas acima do controle. A altura máxima padrão é o menor valor entre 16 rem e 35% da altura visível da tela, com rolagem interna.
