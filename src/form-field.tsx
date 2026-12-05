@@ -26,13 +26,17 @@ export function FormField({ id, label, description, error, children, className, 
   const noteId = `${id}-note`;
   // The single control gets the state and the note's id; a group of controls sets its own.
   const control = isValidElement<Record<string, unknown>>(children) ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-    ...(floating ? { id, placeholder: " " } : {}),
+    ...(floating ? { id, placeholder: children.props.placeholder || " " } : {}),
     "aria-invalid": error ? true : children.props["aria-invalid"],
     "aria-describedby": note ? [children.props["aria-describedby"], noteId].filter(Boolean).join(" ") : children.props["aria-describedby"],
   }) : children;
   const fieldLabel = <Label htmlFor={id} className={cn(!floating && "self-end pb-2", labelClassName)}>{label}</Label>;
   return <div data-slot="form-field" className={cn("grid min-w-0 grid-rows-[auto_auto_1fr] content-start gap-0", className)}>
-    {floating ? <div data-ui-floating-control>{fieldLabel}{control}</div> : <>
+    {floating ? <div data-ui-floating-control>
+      {fieldLabel}
+      <div data-ui-floating-input>{control}</div>
+      <span data-ui-floating-edge aria-hidden="true" />
+    </div> : <>
     {fieldLabel}
     <div data-slot="form-control" className="min-w-0 self-start *:data-[slot=select-trigger]:w-full *:data-[slot=dropdown-select-trigger]:w-full">{control}</div>
     </>}

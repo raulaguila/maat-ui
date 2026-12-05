@@ -431,30 +431,68 @@ html[data-density="compact"] {
   [data-ui-app-header] { height: 56px; padding-inline: 0; margin-bottom: 8px; }
 }
 
-/* The native input state also covers values restored before hydration. */
-[data-ui-floating-control] { position: relative; min-width: 0 }
-[data-ui-floating-control] > label {
-  position: absolute;
+/* The label sizes the middle grid track. Its top edge opens without painting
+   over the surface, including on translucent inputs and native autofill. */
+[data-ui-floating-control] {
+  --field-line: var(--input);
+  --field-stroke: 1px;
+  display: grid;
+  grid-template-columns: .5rem fit-content(calc(100% - 3.5rem)) minmax(0, 1fr);
+  position: relative;
+  min-width: 0;
+}
+[data-ui-floating-control] > * { grid-row: 1 }
+[data-ui-floating-input] { grid-column: 1 / -1; min-width: 0 }
+[data-ui-floating-control] [data-ui-floating-input] input {
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-ui-floating-control]::before, [data-ui-floating-control]::after, [data-ui-floating-edge] {
+  grid-row: 1;
   z-index: 1;
-  inset-inline-start: .5rem;
+  pointer-events: none;
+  border: var(--field-stroke) solid var(--field-line);
+}
+[data-ui-floating-control]::before, [data-ui-floating-control]::after { content: "" }
+[data-ui-floating-control]::before {
+  grid-column: 1;
+  border-inline-end: 0;
+  border-start-start-radius: .5rem;
+  border-end-start-radius: .5rem;
+}
+[data-ui-floating-control]::after {
+  grid-column: 3;
+  border-inline-start: 0;
+  border-start-end-radius: .5rem;
+  border-end-end-radius: .5rem;
+}
+[data-ui-floating-edge] { grid-column: 2; border-inline: 0; border-top-color: transparent }
+[data-ui-floating-control] > label {
+  position: relative;
+  grid-column: 2;
+  align-self: start;
+  z-index: 2;
   top: 0;
   transform: translateY(-50%);
   padding-inline: .25rem;
-  max-width: calc(100% - 3.5rem);
-  background: var(--floating-label-surface, var(--card));
   color: var(--muted-foreground);
   font-size: .75rem;
   line-height: 1rem;
 }
-[data-ui-floating-control]:not(:focus-within):has(input:placeholder-shown):not(:has(input:is(:autofill, :-webkit-autofill))) > label {
-  top: 50%;
-  background: transparent;
-  font-size: 1rem;
-  cursor: text;
+[data-ui-floating-control]:not(:focus-within):has(input:placeholder-shown):not(:has(input:is(:autofill, :-webkit-autofill))) {
+  & > label { top: 50%; font-size: 1rem; cursor: text }
+  & > [data-ui-floating-edge] { border-top-color: var(--field-line) }
+  & input::placeholder { color: transparent }
 }
+[data-ui-floating-control]:focus-within { --field-line: var(--ring); --field-stroke: 2px }
 [data-ui-floating-control]:focus-within > label { color: var(--primary) }
+[data-ui-floating-control]:has(input[aria-invalid=true]) { --field-line: var(--destructive) }
 [data-ui-floating-control]:has(input[aria-invalid=true]) > label { color: var(--destructive) }
-.dark [data-ui-auth-card] { --floating-label-surface: var(--background) }
+@media (forced-colors: active) {
+  [data-ui-floating-control] { --field-line: ButtonText }
+  [data-ui-floating-control]:focus-within { --field-line: Highlight }
+  [data-ui-floating-edge] { forced-color-adjust: none }
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-ui-floating-control] > label { transition: top 140ms ease-out, font-size 140ms ease-out }
 }
