@@ -37,6 +37,7 @@ export function DropdownSelectTrigger({ children, className, size = "default", d
   return <DropdownMenuTrigger
     {...props}
     data-slot="dropdown-select-trigger"
+    data-placeholder={selection.value == null || selection.value === "" ? "" : undefined}
     disabled={selection.disabled || disabled}
     render={<Button variant="outline" size={size} />}
     className={cn("min-w-0 max-w-full justify-between border-input dark:bg-[color-mix(in_oklab,var(--input-fill)_30%,transparent)]", className)}
@@ -49,7 +50,7 @@ export function DropdownSelectTrigger({ children, className, size = "default", d
 export function DropdownSelectValue({ children, placeholder, className, ...props }:
   ComponentProps<"span"> & { placeholder?: ReactNode }) {
   const { value, items } = useSelection();
-  return <span {...props} className={cn("block min-w-0 flex-1 truncate text-left", className)}>
+  return <span data-slot="select-value" {...props} className={cn("block min-w-0 flex-1 truncate text-left", className)}>
     {children ?? (value == null ? placeholder : items?.[value] ?? (value || placeholder))}
   </span>;
 }

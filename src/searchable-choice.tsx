@@ -26,8 +26,8 @@ export function SearchableChoice({ options, value, onValueChange, placeholder, s
   </DropdownSelect>;
   const label = (id: string) => options.find(o => o.value === id)?.label ?? id;
   return <Combobox.Root items={options.map(o => o.value)} value={value} onValueChange={next => { if (next !== null) onValueChange(next); }} itemToStringLabel={label}>
-    <Combobox.Trigger {...trigger} render={<Button variant="outline" />} className={cn("min-w-0 max-w-full justify-between", trigger.className)}>
-      <span className="min-w-0 flex-1 truncate text-left">{value ? label(value) : placeholder}</span><ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+    <Combobox.Trigger data-slot="searchable-choice-trigger" data-placeholder={value ? undefined : ""} {...trigger} render={<Button variant="outline" />} className={cn("min-w-0 max-w-full justify-between", trigger.className)}>
+      <span data-slot="select-value" className="min-w-0 flex-1 truncate text-left">{value ? label(value) : placeholder}</span><ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
     </Combobox.Trigger>
     <Combobox.Portal><Combobox.Positioner sideOffset={4} align="start" className="z-50">
       <Combobox.Popup className="flex max-h-[min(420px,var(--available-height))] w-[max(260px,var(--anchor-width))] max-w-[calc(100vw-32px)] flex-col rounded-lg bg-popover p-2 text-popover-foreground shadow-md ring-1 ring-foreground/10">

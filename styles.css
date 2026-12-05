@@ -484,13 +484,30 @@ html[data-density="compact"] {
   & > [data-ui-floating-edge] { border-top-color: var(--field-line) }
   & input::placeholder { color: transparent }
 }
-[data-ui-floating-control]:focus-within { --field-line: var(--ring); --field-stroke: 2px }
-[data-ui-floating-control]:focus-within > label { color: var(--primary) }
-[data-ui-floating-control]:has(input[aria-invalid=true]) { --field-line: var(--destructive) }
-[data-ui-floating-control]:has(input[aria-invalid=true]) > label { color: var(--destructive) }
+[data-ui-floating-control="select"] {
+  & [data-ui-floating-input] :is(select, button[aria-haspopup]) {
+    width: 100%;
+    min-width: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  & > label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block }
+  &:not(:focus-within):not(:has([aria-expanded="true"])):has([data-placeholder], select option:checked[value=""]:not([data-value-label])) {
+    & > label { top: 50%; font-size: .875rem; pointer-events: none }
+    & > [data-ui-floating-edge] { border-top-color: var(--field-line) }
+    & [data-slot="select-value"] { visibility: hidden }
+    & select { color: transparent }
+    & select option { color: var(--foreground) }
+  }
+  &:has(select:disabled, button:disabled, [aria-disabled="true"]) > label { opacity: .65 }
+}
+[data-ui-floating-control]:is(:focus-within, :has([aria-expanded="true"])) { --field-line: var(--ring); --field-stroke: 2px }
+[data-ui-floating-control]:is(:focus-within, :has([aria-expanded="true"])) > label { color: var(--primary) }
+[data-ui-floating-control]:has([aria-invalid=true]) { --field-line: var(--destructive) }
+[data-ui-floating-control]:has([aria-invalid=true]) > label { color: var(--destructive) }
 @media (forced-colors: active) {
   [data-ui-floating-control] { --field-line: ButtonText }
-  [data-ui-floating-control]:focus-within { --field-line: Highlight }
+  [data-ui-floating-control]:is(:focus-within, :has([aria-expanded="true"])) { --field-line: Highlight }
   [data-ui-floating-edge] { forced-color-adjust: none }
 }
 @media (prefers-reduced-motion: no-preference) {

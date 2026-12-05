@@ -194,3 +194,6 @@ Valem para endpoints, tabelas e jobs novos. Os contratos v1 existentes continuam
 | Idiomas | Catálogo em `src/lib/i18n/messages.ts` (`pt-BR` é a fonte, `en-US` tem as mesmas chaves). `make check-i18n` roda o teste vitest de paridade de chaves. |
 | Rotas | Recursos de um usuário ficam em `[username]/[slug]`. Abas de página usam `PageTabs`. |
 | Código | Alias `@/` para `src/`; ESLint com `core-web-vitals` e `typescript` do `eslint-config-next`; `app/error.tsx` em cada aplicação. |
+
+
+Nos formulários, use `<FormField floating="select" label="Idioma">` diretamente ao redor do `SelectTrigger`, do `DropdownSelectTrigger`, do `SearchableChoice` ou do `select` nativo de escolha única. O campo associa o rótulo ao controle e mantém a ajuda e o erro acessíveis. No seletor nativo, `<option value="">Selecione</option>` representa o estado vazio. Para exibir uma escolha explícita como “Nenhum” mesmo quando seu valor é a string vazia, marque essa opção com `data-value-label`.

@@ -26,11 +26,12 @@ function Catalog() {
     <PageBody><FormSections>
       <FormSection title="Aparência" description="Compare as marcas, os temas e as densidades da família.">
         <div className="grid max-w-lg gap-4">
-          <Label id="brand">Plataforma</Label>
           <Select value={brand} items={brands} onValueChange={value => {
             if (value) { setBrand(value); document.documentElement.dataset.brand = value; }
           }}>
-            <SelectTrigger aria-labelledby="brand"><SelectValue /></SelectTrigger>
+            <FormField floating="select" id="brand" label="Plataforma">
+              <SelectTrigger><SelectValue /></SelectTrigger>
+            </FormField>
             <SelectContent>{Object.entries(brands).map(([key, label]) =>
               <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent>
           </Select>
@@ -50,6 +51,15 @@ function Catalog() {
       </FormSection>
       <ConfirmDialog open={confirmOpen} onOpenChange={setConfirmOpen} title="Limpar o título de exemplo?"
         destructive confirmLabel="Limpar" onConfirm={() => setText("")} />
+      <FormSection title="Seleção">
+        <FormField floating="select" id="sample-select" label="Idioma">
+          <select className="h-10 rounded-lg bg-card px-3" defaultValue="">
+            <option value="">Selecione um idioma</option>
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+          </select>
+        </FormField>
+      </FormSection>
       <FormSection title="Senha">
         <FormField floating id="sample-password" label="Senha de exemplo">
           <PasswordInput autoComplete="new-password" />

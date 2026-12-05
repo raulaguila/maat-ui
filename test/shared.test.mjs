@@ -102,3 +102,12 @@ test("floating field associates a visible label, autofill and error with its inp
   assert.match(html, /<label[^>]*for="email"[^>]*>E-mail<\/label>/);
   assert.match(html, /<input[^>]*autoComplete="email"[^>]*id="email"[^>]*placeholder=" "[^>]*aria-invalid="true"[^>]*aria-describedby="email-note"/i);
 });
+
+test("floating native select keeps its id, label and validation notes", () => {
+  const html = renderToStaticMarkup(h(FormField, { floating: "select", label: "Idioma", error: "Required" },
+    h("select", { id: "language", "aria-describedby": "hint" }, h("option", { value: "" }, "Choose"))));
+  assert.match(html, /data-ui-floating-control="select"/);
+  assert.match(html, /<label[^>]*for="language"/);
+  assert.match(html, /<select[^>]*aria-describedby="hint language-note"[^>]*aria-invalid="true"/);
+  assert.doesNotMatch(html, /placeholder=/);
+});

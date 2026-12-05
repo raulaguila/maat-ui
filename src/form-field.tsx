@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Label } from "./label.js";
 import { cn } from "./cn.js";
 
@@ -10,8 +10,7 @@ export function FormFieldGrid({ className, columns = 2, ...props }: ComponentPro
   )} {...props} />;
 }
 
-export function FormField({ id, label, description, error, children, className, labelClassName, floating = false }: {
-  id: string;
+export function FormField({ id: providedId, label, description, error, children, className, labelClassName, floating = false }: {
   label: ReactNode;
   description?: ReactNode;
   /** Shown in place of the description, in red and announced; marks the control aria-invalid. */
@@ -19,20 +18,21 @@ export function FormField({ id, label, description, error, children, className, 
   children: ReactNode;
   className?: string;
   labelClassName?: string;
-  /** Float the label on the border of a single text or password input. */
-  floating?: boolean;
-}) {
+} & ({ id: string; floating?: boolean } | { id?: string; floating: "select" })) {
+  const generatedId = useId();
+  const id = providedId ?? (isValidElement<{ id?: string }>(children) ? children.props.id : undefined) ?? generatedId;
   const note = error || description;
   const noteId = `${id}-note`;
   // The single control gets the state and the note's id; a group of controls sets its own.
   const control = isValidElement<Record<string, unknown>>(children) ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-    ...(floating ? { id, placeholder: children.props.placeholder || " " } : {}),
+    ...(floating ? { id } : {}),
+    ...(floating === true ? { placeholder: children.props.placeholder || " " } : {}),
     "aria-invalid": error ? true : children.props["aria-invalid"],
     "aria-describedby": note ? [children.props["aria-describedby"], noteId].filter(Boolean).join(" ") : children.props["aria-describedby"],
   }) : children;
   const fieldLabel = <Label htmlFor={id} className={cn(!floating && "self-end pb-2", labelClassName)}>{label}</Label>;
   return <div data-slot="form-field" className={cn("grid min-w-0 grid-rows-[auto_auto_1fr] content-start gap-0", className)}>
-    {floating ? <div data-ui-floating-control>
+    {floating ? <div data-ui-floating-control={floating === "select" ? "select" : ""}>
       {fieldLabel}
       <div data-ui-floating-input>{control}</div>
       <span data-ui-floating-edge aria-hidden="true" />
