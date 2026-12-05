@@ -431,6 +431,33 @@ html[data-density="compact"] {
   [data-ui-app-header] { height: 56px; padding-inline: 0; margin-bottom: 8px; }
 }
 
+/* The native input state also covers values restored before hydration. */
+[data-ui-floating-control] { position: relative; min-width: 0 }
+[data-ui-floating-control] > label {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: .5rem;
+  top: 0;
+  transform: translateY(-50%);
+  padding-inline: .25rem;
+  max-width: calc(100% - 3.5rem);
+  background: var(--floating-label-surface, var(--card));
+  color: var(--muted-foreground);
+  font-size: .75rem;
+  line-height: 1rem;
+}
+[data-ui-floating-control]:not(:focus-within):has(input:placeholder-shown):not(:has(input:is(:autofill, :-webkit-autofill))) > label {
+  top: 50%;
+  background: transparent;
+  font-size: 1rem;
+  cursor: text;
+}
+[data-ui-floating-control]:focus-within > label { color: var(--primary) }
+[data-ui-floating-control]:has(input[aria-invalid=true]) > label { color: var(--destructive) }
+.dark [data-ui-auth-card] { --floating-label-surface: var(--background) }
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui-floating-control] > label { transition: top 140ms ease-out, font-size 140ms ease-out }
+}
 /* Sign-in, sign-up and recovery screens (AuthLayout, AuthCard). */
 [data-ui-auth-layout] {
   display: flex;

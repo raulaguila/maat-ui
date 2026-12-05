@@ -4,7 +4,7 @@ import {
   SearchableChoice, PageTabs, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
   Sidebar, SidebarBody, SidebarFooter, SidebarGroup, SidebarDrawer, TooltipProvider,
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
-  FormSection, FormSections, Input, Label, ManagementGroup, ManagementRow,
+  FormField, FormSection, FormSections, Input, Label, ManagementGroup, ManagementRow,
   ConfirmDialog, EmptyState, PasswordInput, QueryErrorState,
   PageBody, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch,
 } from "@raulaguila/maat-ui";
@@ -51,8 +51,9 @@ function Catalog() {
       <ConfirmDialog open={confirmOpen} onOpenChange={setConfirmOpen} title="Limpar o título de exemplo?"
         destructive confirmLabel="Limpar" onConfirm={() => setText("")} />
       <FormSection title="Senha">
-        <Label htmlFor="sample-password">Senha de exemplo</Label>
-        <PasswordInput id="sample-password" autoComplete="off" />
+        <FormField floating id="sample-password" label="Senha de exemplo">
+          <PasswordInput autoComplete="new-password" />
+        </FormField>
       </FormSection>
       <FormSection title="Estados da lista">
         {loadFailed

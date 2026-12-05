@@ -10,7 +10,7 @@ export function FormFieldGrid({ className, columns = 2, ...props }: ComponentPro
   )} {...props} />;
 }
 
-export function FormField({ id, label, description, error, children, className, labelClassName }: {
+export function FormField({ id, label, description, error, children, className, labelClassName, floating = false }: {
   id: string;
   label: ReactNode;
   description?: ReactNode;
@@ -19,17 +19,23 @@ export function FormField({ id, label, description, error, children, className, 
   children: ReactNode;
   className?: string;
   labelClassName?: string;
+  /** Float the label on the border of a single text or password input. */
+  floating?: boolean;
 }) {
   const note = error || description;
   const noteId = `${id}-note`;
   // The single control gets the state and the note's id; a group of controls sets its own.
   const control = isValidElement<Record<string, unknown>>(children) ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+    ...(floating ? { id, placeholder: " " } : {}),
     "aria-invalid": error ? true : children.props["aria-invalid"],
     "aria-describedby": note ? [children.props["aria-describedby"], noteId].filter(Boolean).join(" ") : children.props["aria-describedby"],
   }) : children;
+  const fieldLabel = <Label htmlFor={id} className={cn(!floating && "self-end pb-2", labelClassName)}>{label}</Label>;
   return <div data-slot="form-field" className={cn("grid min-w-0 grid-rows-[auto_auto_1fr] content-start gap-0", className)}>
-    <Label htmlFor={id} className={cn("self-end pb-2", labelClassName)}>{label}</Label>
+    {floating ? <div data-ui-floating-control>{fieldLabel}{control}</div> : <>
+    {fieldLabel}
     <div data-slot="form-control" className="min-w-0 self-start *:data-[slot=select-trigger]:w-full *:data-[slot=dropdown-select-trigger]:w-full">{control}</div>
+    </>}
     <div id={noteId} data-slot="form-description" role={error ? "alert" : undefined} className={cn("min-w-0 space-y-2 text-xs", error ? "text-destructive" : "text-muted-foreground", note && "pt-2")} aria-hidden={note ? undefined : true}>{note}</div>
   </div>;
 }

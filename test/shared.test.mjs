@@ -94,3 +94,11 @@ test("error screens give the page its h1", () => {
     assert.equal(html.match(/<h1/g)?.length, 1);
   }
 });
+
+test("floating field associates a visible label, autofill and error with its input", () => {
+  const html = renderToStaticMarkup(h(FormField, { floating: true, id: "email", label: "E-mail", error: "Invalid" },
+    h("input", { type: "email", autoComplete: "email" })));
+  assert.match(html, /data-ui-floating-control/);
+  assert.match(html, /<label[^>]*for="email"[^>]*>E-mail<\/label>/);
+  assert.match(html, /<input[^>]*autoComplete="email"[^>]*id="email"[^>]*placeholder=" "[^>]*aria-invalid="true"[^>]*aria-describedby="email-note"/i);
+});
